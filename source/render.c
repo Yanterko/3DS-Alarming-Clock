@@ -460,7 +460,7 @@ void render_frame(AppScreen screen, const AppState *state,
         C2D_DrawRectSolid(0,0,0.5f,SCREEN_W_BOT,30,COL_STRIPE);
         draw_bot(s(lang,S_CREDITS_TITLE),5,0.6f,0.6f,COL_WHITE);
         draw_bot("3DS Alarming Clock",40,0.56f,0.56f,COL_WHITE);
-        draw_bot(lang==0?"Creado por: Joc3D":"Created by: Joc3D",58,0.50f,0.50f,COL_ACCENT);
+        draw_bot(lang==0?"Creado por: Joc3D (fork de Yanterko)":"Created by: Joc3D (fork by Yanterko)",58,0.50f,0.50f,COL_ACCENT);
         draw_bot(lang==0?"Desarrollado con DevKitPro":"Developed with DevKitPro",78,0.44f,0.44f,COL_TEXT);
         draw_bot(lang==0?"Gracias especiales a PabloMK7":"Special thanks to PabloMK7",98,0.44f,0.44f,COL_TEXT);
         draw_bot(lang==0?"por libncsnd por permitir sonido con la pantalla cerrada =D":"for libncsnd for allowing sound with the screen closed =D",116,0.38f,0.38f,COL_WHITE);
