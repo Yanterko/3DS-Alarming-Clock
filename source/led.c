@@ -51,29 +51,29 @@ void led_set(int color, int pattern) {
             break;
         case 1: // Lento
             // p.delay=0x18; p.smoothing=0xC0; p.loopDelay=0x10;
-            p.animation.ticksPerFrame = mcuTicksFromMs(1500);
-            p.animation.frameTransitionDelay = mcuTicksFromMs(0xC0);
+            p.animation.ticksPerFrame = 0x18;
+            p.animation.frameTransitionDelay = 0xC0;
             p.animation.numLastFrameRepeats = 0x00;
             for(int i=0;i<8;i++){u8 br=(i<4)?0xFF:0x00;p.redPattern[i]=scale(r,br);p.greenPattern[i]=scale(g,br);p.bluePattern[i]=scale(b,br);}
             break;
         case 2: // Ondulante
             // p.delay=0x0A; p.smoothing=0xFF; p.loopDelay=0x00;
-            p.animation.ticksPerFrame = mcuTicksFromMs(625);
-            p.animation.frameTransitionDelay = mcuTicksFromMs(0xFF);
+            p.animation.ticksPerFrame = 0x0A;
+            p.animation.frameTransitionDelay = 0xFF;
             p.animation.numLastFrameRepeats = 0x00;
             {u8 wave[8]={0x40,0x80,0xC0,0xFF,0xC0,0x80,0x40,0x20};for(int i=0;i<8;i++){p.redPattern[i]=scale(r,wave[i]);p.greenPattern[i]=scale(g,wave[i]);p.bluePattern[i]=scale(b,wave[i]);}}
             break;
         case 3: // Intermitente
             // p.delay=0x08; p.smoothing=0x40; p.loopDelay=0x04;
-            p.animation.ticksPerFrame = mcuTicksFromMs(500);
-            p.animation.frameTransitionDelay = mcuTicksFromMs(0x40);
+            p.animation.ticksPerFrame = 0x08;
+            p.animation.frameTransitionDelay = 0x40;
             p.animation.numLastFrameRepeats = 0x00;
             {u8 bl[8]={0xFF,0xFF,0xFF,0xFF,0xFF,0x00,0x00,0x00};for(int i=0;i<8;i++){p.redPattern[i]=scale(r,bl[i]);p.greenPattern[i]=scale(g,bl[i]);p.bluePattern[i]=scale(b,bl[i]);}}
             break;
         case 4: // Respiracion
             // p.delay=0x10; p.smoothing=0xFF; p.loopDelay=0x18;
-            p.animation.ticksPerFrame = mcuTicksFromMs(1000);
-            p.animation.frameTransitionDelay = mcuTicksFromMs(0xFF);
+            p.animation.ticksPerFrame = 0x08;
+            p.animation.frameTransitionDelay = 0xFF;
             p.animation.numLastFrameRepeats = 0x00;
             {u8 br[8]={0x00,0x20,0x60,0xB0,0xFF,0xB0,0x60,0x10};for(int i=0;i<8;i++){p.redPattern[i]=scale(r,br[i]);p.greenPattern[i]=scale(g,br[i]);p.bluePattern[i]=scale(b,br[i]);}}
             break;
