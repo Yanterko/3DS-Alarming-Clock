@@ -4,6 +4,7 @@
 #include "button_move_wav.h"
 #include "button_select_wav.h"
 #include "jingle_intro_wav.h"
+#include "alarm_wav.h"
 #include <math.h>
 #include <string.h>
 
@@ -16,7 +17,7 @@
 #define CH_SFX    1
 #define CH_JINGLE 2
 
-SfxBuf sfx_select, sfx_back, sfx_adjust, sfx_move, sfx_jingle;
+SfxBuf sfx_select, sfx_back, sfx_adjust, sfx_move, sfx_jingle, sfx_alarm;
 
 static s16  *beep_buf         = NULL;
 static int   beep_buf_samples = 0;
@@ -133,16 +134,20 @@ static int gen_pattern(s16 *buf, int count, int offset) {
 }
 
 static void play_alarm_once(void) {
+    if (!sfx_alarm.data || sfx_alarm.size == 0) return;
+    u32 rate = read_wav_rate(alarm_wav);
+    // Calcular duración en ticks del sistema
+    
     ncsndDirectSound ds;
     ncsndInitializeDirectSound(&ds);
     ds.soundOutputMode                   = NCSND_SOUNDOUTPUT_STEREO;
     ds.channelData.channelAmount         = 2;
     ds.channelData.channelEncoding       = NCSND_ENCODING_PCM16;
-    ds.channelData.sampleRate            = SAMPLE_RATE;
-    ds.channelData.leftSampleData        = beep_buf;
-    ds.channelData.rightSampleData       = beep_buf;
-    ds.channelData.sampleDataLength      = beep_buf_samples * 2 * sizeof(s16);
-    ds.soundModifiers.speedMultiplier    = 1.0f;
+    ds.channelData.sampleRate            = rate;
+    ds.channelData.leftSampleData        = sfx_alarm.data;
+    ds.channelData.rightSampleData       = sfx_alarm.data;
+    ds.channelData.sampleDataLength      = sfx_alarm.size;
+    ds.soundModifiers.speedMultiplier    = 2.0f;
     ds.soundModifiers.channelVolumes[0]  = (s32)(NCSND_DIRECTSOUND_MAX_VOLUME * current_volume);
     ds.soundModifiers.channelVolumes[1]  = (s32)(NCSND_DIRECTSOUND_MAX_VOLUME * current_volume);
     ds.soundModifiers.unknown1           = 1.0f;
@@ -154,7 +159,10 @@ static void play_alarm_once(void) {
 
 static void alarm_thread_func(void *arg) {
     (void)arg;
-    u64 dur_ns = (u64)beep_buf_samples * 1000000000ULL / SAMPLE_RATE;
+    u32 rate = read_wav_rate(alarm_wav);
+    // Calcular duración en ticks del sistema
+    u32 num_samples = sfx_alarm.size / sizeof(s16) / 2; // stereo
+    u64 dur_ns = (u64)num_samples * 1000000000ULL / rate;
     while (alarm_thread_run) {
         ncsndStopSound(CH_ALARM);
         play_alarm_once();
@@ -186,6 +194,7 @@ void audio_init(void) {
     sfx_adjust = audio_load_sfx(button_adjust_wav, button_adjust_wav_size);
     sfx_move   = audio_load_sfx(button_move_wav,   button_move_wav_size);
     sfx_jingle = audio_load_sfx(jingle_intro_wav,  jingle_intro_wav_size);
+    sfx_alarm = audio_load_sfx(alarm_wav, alarm_wav_size);
 }
 
 void audio_alarm_start(float volume) {
@@ -212,5 +221,6 @@ void audio_exit(void) {
     if (sfx_adjust.data) linearFree(sfx_adjust.data);
     if (sfx_move.data)   linearFree(sfx_move.data);
     if (sfx_jingle.data) linearFree(sfx_jingle.data);
+    if (sfx_alarm.data) linearFree(sfx_alarm.data);
     ncsndExit();
 }
